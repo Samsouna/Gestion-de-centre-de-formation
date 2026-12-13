@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+
+{% block titre %}Connexion{% endblock %}
+
+{% block contenu_public %}
+<div class="page-connexion">
+  <div class="carte-connexion">
+    <div class="entete">
+      <span class="brand-logo" style="width:52px;height:52px;font-size:1.5rem;"><i class="bi bi-mortarboard-fill"></i></span>
+      <h1>{{ nom_application }}</h1>
+      <p>Gestion des formations — {{ nom_centre }}</p>
+    </div>
+    <div class="p-4">
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.username.id_for_label }}">Matricule ou email</label>
+          {{ form.username }}
+          {% for erreur in form.username.errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Mot de passe</label>
+          {{ form.password }}
+          {% for erreur in form.password.errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn btn-violet w-100 py-2" type="submit">
+          <i class="bi bi-box-arrow-in-right"></i> Se connecter
+        </button>
+      </form>
+      <hr class="my-4">
+      <p class="text-muted small mb-1">Comptes de démonstration (mot de passe <code>Demo1234!</code>) :</p>
+      <ul class="small text-muted mb-0">
+        <li><code>ADM-DEMO01</code> — administrateur</li>
+        <li><code>AGT-DEMO01</code> — agent de scolarité</li>
+        <li><code>ENS-DEMO01</code> — enseignant</li>
+        <li><code>ETU-DEMO01</code> — étudiant</li>
+        <li><code>PAR-DEMO01</code> — parent</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

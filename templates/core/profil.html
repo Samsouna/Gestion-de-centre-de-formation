@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+
+{% block titre %}Mon profil{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>Mon profil</h1><p>Informations de votre compte {{ nom_application }}</p></div>
+  <a class="btn btn-violet" href="{% url 'changer_mot_de_passe' %}"><i class="bi bi-key"></i> Changer le mot de passe</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="carte">
+      <div class="carte-entete"><h2>Compte</h2><span class="avatar">{{ user.initiales }}</span></div>
+      <div class="carte-corps">
+        <table class="table table-sm mb-0">
+          <tr><th class="text-muted">Nom complet</th><td>{{ user.nom_complet }}</td></tr>
+          <tr><th class="text-muted">Matricule</th><td>{{ user.matricule }}</td></tr>
+          <tr><th class="text-muted">Rôle</th><td>{{ user.get_role_display }}</td></tr>
+          <tr><th class="text-muted">Email</th><td>{{ user.email|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Téléphone</th><td>{{ user.telephone|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Genre</th><td>{{ user.genre.libelle }}</td></tr>
+          <tr><th class="text-muted">Dernière connexion</th><td>{{ user.last_login|date:"d/m/Y H:i"|default:"—" }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="carte">
+      <div class="carte-entete"><h2>Raccourcis</h2></div>
+      <div class="carte-corps d-grid gap-2">
+        {% if user.est_etudiant %}<a class="btn btn-outline-secondary text-start" href="{% url 'mon_dossier' %}"><i class="bi bi-person-vcard"></i> Mon dossier</a>{% endif %}
+        {% if user.est_etudiant %}<a class="btn btn-outline-secondary text-start" href="{% url 'mes_notes' %}"><i class="bi bi-clipboard-data"></i> Mes notes</a>{% endif %}
+        {% if user.est_parent %}<a class="btn btn-outline-secondary text-start" href="{% url 'mes_enfants' %}"><i class="bi bi-person-hearts"></i> Mes enfants</a>{% endif %}
+        {% if user.est_enseignant %}<a class="btn btn-outline-secondary text-start" href="{% url 'mes_enseignements' %}"><i class="bi bi-easel"></i> Mes enseignements</a>{% endif %}
+        <a class="btn btn-outline-secondary text-start" href="{% url 'emploi_du_temps' %}"><i class="bi bi-calendar-week"></i> Emploi du temps</a>
+        <a class="btn btn-outline-secondary text-start" href="{% url 'tableau_de_bord' %}"><i class="bi bi-speedometer2"></i> Tableau de bord</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

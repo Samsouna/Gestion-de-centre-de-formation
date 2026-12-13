@@ -1,0 +1,79 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+
+{% block titre %}Inscription — {{ inscription.etudiant.utilisateur.nom_complet }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ inscription.etudiant.utilisateur.nom_complet }}</h1>
+    <p>Inscription {{ inscription.annee_academique.nom }} · {{ inscription.classe.nom }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'inscriptions_liste' %}"><i class="bi bi-arrow-left"></i> Inscriptions</a>
+    <a class="btn btn-violet" href="{% url 'paiement_nouveau' %}"><i class="bi bi-cash"></i> Encaisser</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="carte">
+      <div class="carte-entete"><h2>Dossier</h2>
+        {% if inscription.statut == "VALIDEE" %}<span class="badge badge-vert">Validée</span>{% else %}<span class="badge badge-jaune">{{ inscription.get_statut_display }}</span>{% endif %}
+      </div>
+      <div class="carte-corps">
+        <table class="table table-sm mb-0">
+          <tr><th class="text-muted">Matricule</th><td>{{ inscription.etudiant.utilisateur.matricule }}</td></tr>
+          <tr><th class="text-muted">Parcours</th><td>{{ inscription.parcours.nom }}</td></tr>
+          <tr><th class="text-muted">Classe</th><td>{{ inscription.classe.nom }}</td></tr>
+          <tr><th class="text-muted">Formation</th><td>{{ inscription.classe.formation.nom }}</td></tr>
+          <tr><th class="text-muted">Date</th><td>{{ inscription.date_inscription|date:"d/m/Y" }}</td></tr>
+          <tr><th class="text-muted">Durée</th><td>{{ inscription.duree }} mois</td></tr>
+          <tr><th class="text-muted">Établissement</th><td>{{ inscription.etablissement_accueil|default:"—" }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="row g-3 mb-3">
+      <div class="col-4"><div class="stat"><div class="libelle">Frais</div><div class="valeur petite">{{ inscription.total_frais|intcomma }} F</div></div></div>
+      <div class="col-4"><div class="stat"><div class="libelle">Payé</div><div class="valeur petite">{{ inscription.total_paye|intcomma }} F</div></div></div>
+      <div class="col-4"><div class="stat"><div class="libelle">Solde</div><div class="valeur petite {% if inscription.solde > 0 %}text-danger{% else %}text-success{% endif %}">{{ inscription.solde|intcomma }} F</div></div></div>
+    </div>
+
+    <div class="carte">
+      <div class="carte-entete"><h2>Paiements de la classe</h2></div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Référence</th><th>Frais</th><th>Montant</th><th>Méthode</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for p in paiements %}
+              <tr onclick="window.location='{% url 'paiement_detail' p.pk %}'" class="ligne-lien">
+                <td>{{ p.reference }}</td>
+                <td>{{ p.frais.libelle }}</td>
+                <td>{{ p.montant|intcomma }} FCFA</td>
+                <td>{{ p.get_methode_display }}</td>
+                <td>{{ p.date_paiement|date:"d/m/Y" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="vide"><i class="bi bi-cash-stack"></i>Aucun paiement enregistré.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="carte mt-3">
+      <div class="carte-entete"><h2>Documents déposés</h2></div>
+      <div class="carte-corps">
+        <ul class="mb-0">
+          {% for d in documents %}
+            <li>{{ d.get_type_document_display }} — {{ d.date_depot|date:"d/m/Y" }}</li>
+          {% empty %}<li class="text-muted">Aucun document.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

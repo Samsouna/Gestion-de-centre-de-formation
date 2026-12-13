@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+
+{% block titre %}Mes enseignements{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>Mes enseignements</h1><p>Matières et classes qui vous sont affectées</p></div>
+</div>
+
+<div class="carte">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Matière</th><th>Classe</th><th>Formation</th><th>Année</th><th>Coefficient</th></tr></thead>
+      <tbody>
+        {% for e in enseignements %}
+          <tr>
+            <td class="fw-semibold">{{ e.matiere.nom }}</td>
+            <td>{{ e.classe.nom }}</td>
+            <td>{{ e.classe.formation.nom }}</td>
+            <td>{{ e.annee_academique.nom }}</td>
+            <td>{{ e.matiere_classe.coefficient }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="vide"><i class="bi bi-easel"></i>Aucun enseignement affecté.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

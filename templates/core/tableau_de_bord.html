@@ -1,0 +1,166 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+
+{% block titre %}Tableau de bord{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>Tableau de bord</h1>
+    <p>Vue d'ensemble du centre — {{ user.get_role_display }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if user.est_admin or user.est_agent %}
+      <a class="btn btn-outline-secondary" href="{% url 'annees_liste' %}"><i class="bi bi-calendar3"></i> Années</a>
+      <a class="btn btn-violet" href="{% url 'utilisateur_nouveau' %}"><i class="bi bi-person-plus"></i> Nouvel utilisateur</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-6 col-lg-2"><div class="stat"><div class="libelle">Utilisateurs</div><div class="valeur">{{ comptes.total|intcomma }}</div><div class="indice">tous rôles</div></div></div>
+  <div class="col-6 col-lg-2"><div class="stat"><div class="libelle">Agents</div><div class="valeur">{{ comptes.agents }}</div><div class="indice">scolarité</div></div></div>
+  <div class="col-6 col-lg-2"><div class="stat"><div class="libelle">Enseignants</div><div class="valeur">{{ comptes.enseignants }}</div><div class="indice">formateurs</div></div></div>
+  <div class="col-6 col-lg-2"><div class="stat"><div class="libelle">Étudiants</div><div class="valeur">{{ comptes.etudiants }}</div><div class="indice">apprenants</div></div></div>
+  <div class="col-6 col-lg-2"><div class="stat"><div class="libelle">Parents</div><div class="valeur">{{ comptes.parents }}</div><div class="indice">tuteurs</div></div></div>
+  <div class="col-6 col-lg-2"><div class="stat"><div class="libelle">Encaissé</div><div class="valeur petite">{{ encaisse|intcomma }} F</div><div class="indice">reste {{ reste|intcomma }} F</div></div></div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="carte h-100">
+      <div class="carte-entete"><h2>Utilisateurs par rôle</h2><span class="badge badge-doux">{{ comptes.total }} comptes</span></div>
+      <div class="carte-corps"><canvas id="graphRoles" height="130"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="carte h-100">
+      <div class="carte-entete"><h2>Formations par type</h2></div>
+      <div class="carte-corps"><canvas id="graphTypes" height="200"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="carte h-100">
+      <div class="carte-entete">
+        <h2>Inscriptions récentes</h2>
+        <a class="small" href="{% url 'inscriptions_liste' %}">Tout voir</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Étudiant</th><th>Classe</th><th>Année</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for inscription in inscriptions_recentes %}
+              <tr>
+                <td><a href="{% url 'inscription_detail' inscription.pk %}">{{ inscription.etudiant.utilisateur.nom_complet }}</a></td>
+                <td>{{ inscription.classe.nom }}</td>
+                <td>{{ inscription.annee_academique.nom }}</td>
+                <td>
+                  {% if inscription.statut == "VALIDEE" %}<span class="badge badge-vert">Validée</span>
+                  {% elif inscription.statut == "ANNULEE" %}<span class="badge badge-rouge">Annulée</span>
+                  {% else %}<span class="badge badge-jaune">{{ inscription.get_statut_display }}</span>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="vide"><i class="bi bi-inbox"></i>Aucune inscription pour le moment.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="carte h-100">
+      <div class="carte-entete"><h2>Séances de la semaine</h2><span class="small text-muted">{{ debut_semaine|date:"d/m" }} → {{ fin_semaine|date:"d/m" }}</span></div>
+      <div class="carte-corps">
+        {% for seance in seances_semaine %}
+          <div class="d-flex justify-content-between border-bottom py-2">
+            <div>
+              <strong class="d-block small">{{ seance.enseignement.matiere.nom }}</strong>
+              <span class="text-muted small">{{ seance.enseignement.classe.nom }} · {{ seance.salle.nom|default:"salle à définir" }}</span>
+            </div>
+            <div class="text-end small">
+              <div class="fw-semibold">{{ seance.date|date:"D d/m" }}</div>
+              <span class="text-muted">{{ seance.heure_debut|time:"H:i" }}–{{ seance.heure_fin|time:"H:i" }}</span>
+            </div>
+          </div>
+        {% empty %}
+          <div class="vide"><i class="bi bi-calendar-x"></i>Aucune séance planifiée cette semaine.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="carte">
+      <div class="carte-entete"><h2>Derniers paiements</h2><a class="small" href="{% url 'paiements_liste' %}">Tout voir</a></div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Référence</th><th>Étudiant</th><th>Frais</th><th>Montant</th><th>Méthode</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for paiement in paiements_recents %}
+              <tr>
+                <td><a href="{% url 'paiement_detail' paiement.pk %}">{{ paiement.reference }}</a></td>
+                <td>{{ paiement.etudiant.utilisateur.nom_complet }}</td>
+                <td>{{ paiement.frais.libelle }} — {{ paiement.frais.classe.nom }}</td>
+                <td>{{ paiement.montant|intcomma }} FCFA</td>
+                <td>{{ paiement.get_methode_display }}</td>
+                <td>{{ paiement.date_paiement|date:"d/m/Y H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="vide"><i class="bi bi-cash-stack"></i>Aucun paiement enregistré.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const roles = {{ repartition_roles|safe }};
+  const types = {{ repartition_types|safe }};
+
+  new Chart(document.getElementById('graphRoles'), {
+    type: 'bar',
+    data: {
+      labels: roles.map(r => r[0]),
+      datasets: [{
+        label: 'Nombre',
+        data: roles.map(r => r[1]),
+        backgroundColor: ['#5856d6', '#34c759', '#0ea5e9', '#f5b400'],
+        borderRadius: 6,
+        maxBarThickness: 46
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, grid: { color: '#eef1f9' } }, x: { grid: { display: false } } }
+    }
+  });
+
+  new Chart(document.getElementById('graphTypes'), {
+    type: 'doughnut',
+    data: {
+      labels: types.map(t => t[0]),
+      datasets: [{
+        data: types.map(t => t[1]),
+        backgroundColor: ['#0ea5e9', '#5856d6', '#34c759', '#f5b400', '#8b5cf6', '#f97316'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      cutout: '58%',
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+    }
+  });
+</script>
+{% endblock %}

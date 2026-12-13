@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+
+{% block titre %}{{ frais.libelle }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>{{ frais.libelle }}</h1><p>{{ frais.classe.nom }} — {{ frais.classe.formation.nom }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'frais_liste' %}"><i class="bi bi-arrow-left"></i> Frais</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="carte"><div class="carte-corps">
+      <div class="libelle text-muted small text-uppercase">Montant</div>
+      <div class="fs-3 fw-bold">{{ frais.montant|intcomma }} FCFA</div>
+      <hr>
+      <table class="table table-sm mb-0">
+        <tr><th class="text-muted">Classe</th><td>{{ frais.classe.nom }}</td></tr>
+        <tr><th class="text-muted">Récurrent</th><td>{% if frais.recurrent %}Oui (mensuel){% else %}Non{% endif %}</td></tr>
+        <tr><th class="text-muted">Actif</th><td>{% if frais.actif %}Oui{% else %}Non{% endif %}</td></tr>
+        <tr><th class="text-muted">Encaissé</th><td>{{ frais.total_encaisse|intcomma }} FCFA</td></tr>
+        <tr><th class="text-muted">Paiements</th><td>{{ paiements|length }}</td></tr>
+      </table>
+      {% if frais.description %}<p class="text-muted small mt-3 mb-0">{{ frais.description }}</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-8">
+    <div class="carte">
+      <div class="carte-entete"><h2>Paiements rattachés</h2></div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Référence</th><th>Étudiant</th><th>Montant</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for p in paiements %}
+              <tr onclick="window.location='{% url 'paiement_detail' p.pk %}'" class="ligne-lien">
+                <td>{{ p.reference }}</td>
+                <td>{{ p.etudiant.utilisateur.nom_complet }}</td>
+                <td>{{ p.montant|intcomma }} FCFA</td>
+                <td>{{ p.date_paiement|date:"d/m/Y" }}</td>
+              </tr>
+            {% empty %}<tr><td colspan="4" class="vide">Aucun paiement.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

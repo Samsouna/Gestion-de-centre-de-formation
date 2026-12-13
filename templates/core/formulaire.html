@@ -1,0 +1,40 @@
+{% extends "core/base.html" %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ titre }}</h1>
+    <p>Les champs marqués d'un astérisque sont obligatoires.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<div class="carte" style="max-width: 860px;">
+  <div class="carte-corps">
+    {% if formulaire.non_field_errors %}
+      <div class="alert alert-danger">{{ formulaire.non_field_errors }}</div>
+    {% endif %}
+    <form method="post" novalidate{% if formulaire.is_multipart %} enctype="multipart/form-data"{% endif %}>
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for champ in formulaire %}
+          <div class="col-md-{% if champ.field.widget.attrs.rows %}12{% else %}6{% endif %}">
+            <label class="form-label" for="{{ champ.id_for_label }}">
+              {{ champ.label }}{% if champ.field.required %} *{% endif %}
+            </label>
+            {{ champ }}
+            {% if champ.help_text %}<div class="form-text">{{ champ.help_text }}</div>{% endif %}
+            {% for erreur in champ.errors %}<div class="text-danger small">{{ erreur }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-vert" type="submit"><i class="bi bi-check2"></i> Enregistrer</button>
+        <a class="btn btn-outline-secondary" href="javascript:history.back()">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

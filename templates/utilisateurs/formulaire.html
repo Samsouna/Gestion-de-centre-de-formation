@@ -1,0 +1,167 @@
+{% extends "core/base.html" %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ titre }}</h1>
+    <p>Créer un compte et son profil : étudiant, agent, enseignant, parent ou administrateur.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'utilisateurs_liste' %}"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<div class="carte" style="max-width: 980px;">
+  <div class="carte-corps">
+    {% if formulaire.non_field_errors %}
+      <div class="alert alert-danger">{{ formulaire.non_field_errors }}</div>
+    {% endif %}
+    <form method="post" novalidate id="formulaireUtilisateur">
+      {% csrf_token %}
+
+      <div class="ruban">Informations utilisateur</div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Rôle *</label>
+          {{ formulaire.role }}
+          {% for e in formulaire.role.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Genre *</label>
+          {{ formulaire.genre }}
+          {% for e in formulaire.genre.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Nom *</label>
+          {{ formulaire.last_name }}
+          {% for e in formulaire.last_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Prénom *</label>
+          {{ formulaire.first_name }}
+          {% for e in formulaire.first_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date de naissance</label>
+          {{ formulaire.date_nais }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          {{ formulaire.email }}
+          {% for e in formulaire.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Téléphone</label>
+          {{ formulaire.telephone }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Mot de passe</label>
+          <div class="input-group">
+            {{ formulaire.mot_de_passe }}
+            <button class="btn btn-outline-secondary" type="button" id="genererMotDePasse">Générer</button>
+          </div>
+          <div class="form-text">Laisser vide : un mot de passe fort est généré et affiché après création.</div>
+        </div>
+      </div>
+
+      <div id="blocEtudiant" class="d-none">
+        <div class="ruban">Informations étudiant</div>
+        {% if formulaire.annee_academique.errors or formulaire.parcours.errors or formulaire.classe.errors %}
+          <div class="alert alert-danger">Vérifiez l'année, le parcours et la classe (RG18).</div>
+        {% endif %}
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Année académique *</label>
+            {{ formulaire.annee_academique }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Parcours *</label>
+            {{ formulaire.parcours }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Classe *</label>
+            {{ formulaire.classe }}
+          </div>
+        </div>
+        <div class="form-text mt-1">L'inscription est créée automatiquement et validée.</div>
+      </div>
+
+      <div id="blocAgent" class="d-none">
+        <div class="ruban">Fonctions administratives</div>
+        <div class="row g-3">
+          <div class="col-12">{{ formulaire.fonctions }}</div>
+        </div>
+      </div>
+
+      <div id="blocEnseignant" class="d-none">
+        <div class="ruban">Spécialités de l'enseignant</div>
+        <div class="row g-3">
+          <div class="col-12">{{ formulaire.specialites }}</div>
+        </div>
+      </div>
+
+      <div id="blocParent" class="d-none">
+        <div class="ruban">Enfants rattachés</div>
+        <div class="row g-3">
+          <div class="col-12">{{ formulaire.enfants }}</div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-vert px-4" type="submit"><i class="bi bi-person-check"></i> Créer le compte</button>
+        <a class="btn btn-outline-secondary" href="{% url 'utilisateurs_liste' %}">Annuler</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const role = document.getElementById('id_role');
+  const blocs = {
+    ETUDIANT: document.getElementById('blocEtudiant'),
+    AGENT: document.getElementById('blocAgent'),
+    ENSEIGNANT: document.getElementById('blocEnseignant'),
+    PARENT: document.getElementById('blocParent'),
+  };
+  function majRole() {
+    Object.entries(blocs).forEach(([valeur, bloc]) => {
+      bloc.classList.toggle('d-none', role.value !== valeur);
+    });
+  }
+  role.addEventListener('change', majRole);
+  majRole();
+
+  // Filtre des classes selon l'année et le parcours sélectionnés
+  const classes = [
+    {% for c in classes %}
+      {id: "{{ c.pk }}", nom: "{{ c.nom|escapejs }} — {{ c.formation.nom|escapejs }}", parcours: "{{ c.formation.parcours_id }}", annee: "{{ c.annee_academique_id }}"}{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const selectClasse = document.getElementById('id_classe');
+  const annees = document.getElementById('id_annee_academique');
+  const parcours = document.getElementById('id_parcours');
+
+  function filtrerClasses() {
+    const choixActuel = selectClasse.value;
+    selectClasse.innerHTML = '<option value="">---------</option>';
+    classes
+      .filter(c => (!annees.value || c.annee === annees.value) && (!parcours.value || c.parcours === parcours.value))
+      .forEach(c => {
+        const option = document.createElement('option');
+        option.value = c.id;
+        option.textContent = c.nom;
+        if (c.id === choixActuel) option.selected = true;
+        selectClasse.appendChild(option);
+      });
+  }
+  annees?.addEventListener('change', filtrerClasses);
+  parcours?.addEventListener('change', filtrerClasses);
+  filtrerClasses();
+
+  document.getElementById('genererMotDePasse').addEventListener('click', () => {
+    document.getElementById('id_mot_de_passe').value = "{{ mot_de_passe_propose|escapejs }}";
+  });
+</script>
+{% endblock %}

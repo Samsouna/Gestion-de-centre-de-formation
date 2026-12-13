@@ -1,0 +1,107 @@
+{% extends "core/base.html" %}
+
+{% block titre %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ titre }}</h1>
+    <p>{{ sous_titre }}</p>
+  </div>
+  {% if bouton %}
+    <a class="btn btn-violet" href="{{ bouton.url }}"><i class="bi bi-plus-lg"></i> {{ bouton.libelle }}</a>
+  {% endif %}
+</div>
+
+{% if filtres %}
+<form class="filtres" method="get">
+  {% if filtres.terme is not None %}
+    <input class="form-control" type="search" name="q" value="{{ filtres.terme }}" placeholder="Rechercher…">
+  {% endif %}
+  {% if filtres.roles %}
+    <select class="form-select" name="role" onchange="this.form.submit()">
+      <option value="">Tous les rôles</option>
+      {% for valeur, libelle in filtres.roles %}
+        <option value="{{ valeur }}" {% if filtres.role_actif == valeur %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  {% if filtres.statuts %}
+    <select class="form-select" name="statut" onchange="this.form.submit()">
+      <option value="">Tous les statuts</option>
+      {% for valeur, libelle in filtres.statuts %}
+        <option value="{{ valeur }}" {% if filtres.statut_actif == valeur %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  {% if filtres.types %}
+    <select class="form-select" name="type" onchange="this.form.submit()">
+      <option value="">Tous les types</option>
+      {% for type in filtres.types %}
+        <option value="{{ type.pk }}" {% if filtres.type_actif == type.pk|stringformat:"s" %}selected{% endif %}>{{ type.nom }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  {% if filtres.annees %}
+    <select class="form-select" name="annee" onchange="this.form.submit()">
+      <option value="">Toutes les années</option>
+      {% for annee in filtres.annees %}
+        <option value="{{ annee.pk }}" {% if filtres.annee_active == annee.pk|stringformat:"s" %}selected{% endif %}>{{ annee.nom }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  {% if filtres.methodes %}
+    <select class="form-select" name="methode" onchange="this.form.submit()">
+      <option value="">Toutes les méthodes</option>
+      {% for valeur, libelle in filtres.methodes %}
+        <option value="{{ valeur }}" {% if filtres.methode_active == valeur %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
+  {% if filtres.terme is not None %}
+    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    <a class="btn btn-link" href="{{ request.path }}">Réinitialiser</a>
+  {% endif %}
+</form>
+{% endif %}
+
+<div class="carte">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>{% for colonne in colonnes %}<th>{{ colonne }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% for ligne in lignes %}
+          <tr class="{% if ligne.url %}ligne-lien{% endif %}"
+              {% if ligne.url %}onclick="window.location='{{ ligne.url }}'"{% endif %}>
+            {% for cellule in ligne.cells %}
+              <td>{% if forloop.first and ligne.url %}<a href="{{ ligne.url }}" class="fw-semibold">{{ cellule }}</a>{% else %}{{ cellule }}{% endif %}</td>
+            {% endfor %}
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{{ colonnes|length }}" class="vide">
+              <i class="bi bi-inbox"></i>Aucun élément à afficher.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if page and page.paginator.num_pages > 1 %}
+<nav class="mt-3" aria-label="Pagination">
+  <ul class="pagination justify-content-center">
+    {% if page.has_previous %}
+      <li class="page-item"><a class="page-link" href="{% querystring page=page.previous_page_number %}">Précédent</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ page.number }} / {{ page.paginator.num_pages }}</span></li>
+    {% if page.has_next %}
+      <li class="page-item"><a class="page-link" href="{% querystring page=page.next_page_number %}">Suivant</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% endblock %}

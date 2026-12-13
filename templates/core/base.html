@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}{{ nom_application }}{% endblock %} — {{ nom_application }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+  {% block entete %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'tableau_de_bord' %}">
+      <span class="brand-logo"><i class="bi bi-mortarboard-fill"></i></span>
+      <span>
+        <strong>{{ nom_application }}</strong>
+        <small>Gestion de centre</small>
+      </span>
+    </a>
+
+    <nav class="menu">
+      {% for entree in menu %}
+        <a class="menu-item {% if request.resolver_match.url_name == entree.url_name %}actif{% endif %}"
+           href="{% url entree.url_name %}">
+          <i class="bi {{ entree.icone }}"></i>
+          <span>{{ entree.titre }}</span>
+        </a>
+      {% endfor %}
+
+      {% if user.est_admin or user.est_agent %}
+        <div class="menu-separateur">Référentiels</div>
+        <a class="menu-item {% if request.resolver_match.url_name == 'parcours_liste' %}actif{% endif %}" href="{% url 'parcours_liste' %}">
+          <i class="bi bi-signpost-split"></i><span>Parcours</span>
+        </a>
+        <a class="menu-item {% if request.resolver_match.url_name == 'classes_liste' %}actif{% endif %}" href="{% url 'classes_liste' %}">
+          <i class="bi bi-people"></i><span>Classes</span>
+        </a>
+        <a class="menu-item {% if request.resolver_match.url_name == 'frais_liste' %}actif{% endif %}" href="{% url 'frais_liste' %}">
+          <i class="bi bi-cash-coin"></i><span>Frais</span>
+        </a>
+        <a class="menu-item {% if request.resolver_match.url_name == 'paiements_liste' %}actif{% endif %}" href="{% url 'paiements_liste' %}">
+          <i class="bi bi-receipt"></i><span>Paiements</span>
+        </a>
+        <a class="menu-item {% if request.resolver_match.url_name == 'matieres_liste' %}actif{% endif %}" href="{% url 'matieres_liste' %}">
+          <i class="bi bi-book"></i><span>Matières</span>
+        </a>
+        <a class="menu-item {% if request.resolver_match.url_name == 'salles_liste' %}actif{% endif %}" href="{% url 'salles_liste' %}">
+          <i class="bi bi-door-open"></i><span>Salles</span>
+        </a>
+        <a class="menu-item" href="/admin/" target="_blank" rel="noopener">
+          <i class="bi bi-sliders"></i><span>Administration</span>
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-pied">
+      <small>{{ nom_centre }}</small>
+    </div>
+  </aside>
+
+  <div class="contenu">
+    <header class="topbar">
+      <button class="btn btn-light d-lg-none" type="button" onclick="document.getElementById('sidebar').classList.toggle('ouvert')">
+        <i class="bi bi-list"></i>
+      </button>
+      <form class="recherche" action="{% url 'recherche' %}" method="get" role="search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Rechercher un étudiant, une formation…" aria-label="Rechercher">
+      </form>
+      <div class="utilisateur">
+        <span class="avatar">{{ user.initiales }}</span>
+        <span class="identite">
+          <strong>{{ user.nom_complet }}</strong>
+          <small>{{ user.get_role_display }}</small>
+        </span>
+        <a class="btn btn-outline-danger btn-sm" href="{% url 'deconnexion' %}" title="Se déconnecter">
+          <i class="bi bi-box-arrow-right"></i> Quitter
+        </a>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="page">
+      {% if user.doit_changer_mot_de_passe and request.resolver_match.url_name != 'changer_mot_de_passe' %}
+        <div class="alert alert-warning d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-shield-lock"></i> Votre mot de passe a été généré automatiquement. Changez-le maintenant.</span>
+          <a class="btn btn-sm btn-warning" href="{% url 'changer_mot_de_passe' %}">Changer</a>
+        </div>
+      {% endif %}
+      {% block contenu %}{% endblock %}
+    </main>
+
+    <footer class="pied">
+      <span>{{ nom_application }} — {{ nom_centre }}</span>
+      <span>Django · {{ user.get_role_display }}</span>
+    </footer>
+  </div>
+</div>
+{% else %}
+  {% block contenu_public %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

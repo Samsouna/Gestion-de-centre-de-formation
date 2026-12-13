@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+
+{% block titre %}Mes enfants{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>Mes enfants</h1><p>{{ parent.utilisateur.nom_complet }}</p></div>
+</div>
+
+<div class="row g-3">
+  {% for enfant in enfants %}
+    <div class="col-md-6 col-lg-4">
+      <div class="carte h-100">
+        <div class="carte-entete">
+          <h2>{{ enfant.utilisateur.nom_complet }}</h2>
+          <span class="avatar">{{ enfant.utilisateur.initiales }}</span>
+        </div>
+        <div class="carte-corps">
+          <table class="table table-sm mb-0">
+            <tr><th class="text-muted">Matricule</th><td>{{ enfant.utilisateur.matricule }}</td></tr>
+            <tr><th class="text-muted">Classe</th><td>{{ enfant.classe_actuelle.classe.nom|default:"—" }}</td></tr>
+            <tr><th class="text-muted">Solde</th><td>{{ enfant.solde_du|intcomma }} FCFA</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="carte"><div class="vide"><i class="bi bi-person-hearts"></i>Aucun enfant rattaché à votre compte.</div></div></div>
+  {% endfor %}
+</div>
+{% endblock %}

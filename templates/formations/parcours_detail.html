@@ -1,0 +1,51 @@
+{% extends "core/base.html" %}
+
+{% block titre %}{{ parcours.nom }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ parcours.nom }}</h1>
+    <p>{{ parcours.type_formation.nom }}{% if parcours.specification %} · {{ parcours.specification.nom }}{% endif %}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'parcours_liste' %}"><i class="bi bi-arrow-left"></i> Parcours</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="carte">
+      <div class="carte-entete"><h2>Fiche parcours</h2></div>
+      <div class="carte-corps">
+        <table class="table table-sm mb-0">
+          <tr><th class="text-muted">Type</th><td>{{ parcours.type_formation.nom }}</td></tr>
+          <tr><th class="text-muted">Spécialisation</th><td>{{ parcours.specification.nom|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Code série</th><td>{{ parcours.code_serie|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Diplôme final</th><td>{{ parcours.diplome_final|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Formations</th><td>{{ formations|length }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="carte">
+      <div class="carte-entete"><h2>Formations du parcours</h2></div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Formation</th><th>Durée</th><th>Classes</th></tr></thead>
+          <tbody>
+            {% for formation in formations %}
+              <tr onclick="window.location='{% url 'formation_detail' formation.pk %}'" class="ligne-lien">
+                <td class="fw-semibold">{{ formation.nom }}</td>
+                <td>{{ formation.duree }} mois</td>
+                <td>{{ formation.classes.count }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="vide"><i class="bi bi-diagram-3"></i>Aucune formation rattachée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

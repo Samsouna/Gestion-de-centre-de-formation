@@ -1,0 +1,75 @@
+{% extends "core/base.html" %}
+
+{% block titre %}Emploi du temps{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>Emploi du temps</h1>
+    <p>Semaine du {{ lundi|date:"d/m/Y" }} au {{ dimanche|date:"d/m/Y" }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="?semaine={{ precedente|date:'Y-m-d' }}"><i class="bi bi-chevron-left"></i></a>
+    <a class="btn btn-outline-secondary" href="?semaine={{ lundi|date:'Y-m-d' }}">Aujourd'hui</a>
+    <a class="btn btn-outline-secondary" href="?semaine={{ suivante|date:'Y-m-d' }}"><i class="bi bi-chevron-right"></i></a>
+    {% if user.est_admin or user.est_agent %}
+      <a class="btn btn-violet" href="{% url 'seance_nouvelle' %}"><i class="bi bi-plus-lg"></i> Planifier</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="carte">
+  <div class="table-responsive">
+    <table class="grille-edt mb-0">
+      <thead>
+        <tr>
+          <th></th>
+          {% for jour in jours %}
+            <th>{{ jour|date:"D d/m" }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for ligne in lignes_grille %}
+          <tr>
+            <td class="heure">{{ ligne.heure }}h</td>
+            {% for cellule in ligne.cellules %}
+              <td>
+                {% for seance in cellule.seances %}
+                  <a class="seance d-block text-reset" href="{% url 'seance_detail' seance.pk %}">
+                    <strong>{{ seance.enseignement.matiere.code }} · {{ seance.enseignement.classe.nom }}</strong>
+                    <small>{{ seance.heure_debut|time:"H:i" }}–{{ seance.heure_fin|time:"H:i" }}{% if seance.salle %} · {{ seance.salle.nom }}{% endif %}</small>
+                  </a>
+                {% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="carte mt-3">
+  <div class="carte-entete"><h2>Détail des séances</h2><span class="badge badge-doux">{{ seances|length }}</span></div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Date</th><th>Horaire</th><th>Matière</th><th>Classe</th><th>Enseignant</th><th>Salle</th></tr></thead>
+      <tbody>
+        {% for seance in seances %}
+          <tr onclick="window.location='{% url 'seance_detail' seance.pk %}'" class="ligne-lien">
+            <td>{{ seance.date|date:"d/m/Y" }}</td>
+            <td>{{ seance.heure_debut|time:"H:i" }}–{{ seance.heure_fin|time:"H:i" }}</td>
+            <td>{{ seance.enseignement.matiere.nom }}</td>
+            <td>{{ seance.enseignement.classe.nom }}</td>
+            <td>{{ seance.enseignement.enseignant.utilisateur.nom_complet }}</td>
+            <td>{{ seance.salle.nom|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="vide"><i class="bi bi-calendar-x"></i>Aucune séance cette semaine.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

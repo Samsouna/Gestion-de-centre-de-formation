@@ -1,0 +1,21 @@
+# Dependances installees a la racine de l'espace de dev (store partage),
+# pas dans chaque projet. Ne pas supprimer.
+node_modules/
+
+# Sorties de build
+dist/
+build/
+out/
+bin/
+obj/
+
+# Environnements et secrets
+.env
+.env.*
+*.local
+
+# OS / editeurs
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

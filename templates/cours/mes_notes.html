@@ -1,0 +1,42 @@
+{% extends "core/base.html" %}
+
+{% block titre %}Mes notes{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>Mes notes</h1><p>{{ etudiant.utilisateur.nom_complet }}</p></div>
+  <a class="btn btn-outline-secondary" href="{% url 'mon_dossier' %}"><i class="bi bi-arrow-left"></i> Mon dossier</a>
+</div>
+
+<div class="stat mb-3">
+  <div class="libelle">Moyenne générale</div>
+  <div class="valeur">{% if moyenne_generale is not None %}{{ moyenne_generale }}<span class="fs-6 text-muted">/20</span>{% else %}—{% endif %}</div>
+  <div class="indice">moyenne des moyennes par matière</div>
+</div>
+
+{% for bloc in moyennes %}
+  <div class="carte mb-3">
+    <div class="carte-entete">
+      <h2>{{ bloc.matiere.nom }}</h2>
+      <span class="badge {% if bloc.moyenne >= 10 %}badge-vert{% else %}badge-rouge{% endif %}">Moyenne {{ bloc.moyenne }}/20</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Évaluation</th><th>Type</th><th>Date</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for note in bloc.notes %}
+            <tr>
+              <td>{{ note.evaluation.titre }}</td>
+              <td>{{ note.evaluation.get_type_display }}</td>
+              <td>{{ note.evaluation.date|date:"d/m/Y" }}</td>
+              <td class="fw-semibold">{{ note.note }}/{{ note.evaluation.bareme }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% empty %}
+  <div class="carte"><div class="vide"><i class="bi bi-clipboard-x"></i>Aucune note publiée pour le moment.</div></div>
+{% endfor %}
+{% endblock %}

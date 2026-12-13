@@ -1,0 +1,64 @@
+{% extends "core/base.html" %}
+
+{% block titre %}Recherche{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>Recherche</h1><p>{% if terme %}Résultats pour « {{ terme }} »{% else %}Saisissez un terme dans la barre de recherche.{% endif %}</p></div>
+</div>
+
+{% if terme %}
+  <div class="carte mb-3">
+    <div class="carte-entete"><h2>Utilisateurs</h2><span class="badge badge-doux">{{ utilisateurs|length }}</span></div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <tbody>
+          {% for u in utilisateurs %}
+            <tr>
+              <td><a href="{% url 'utilisateur_detail' u.pk %}">{{ u.nom_complet }}</a></td>
+              <td>{{ u.matricule }}</td>
+              <td>{{ u.get_role_display }}</td>
+            </tr>
+          {% empty %}<tr><td class="vide">Aucun utilisateur trouvé.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="carte mb-3">
+    <div class="carte-entete"><h2>Formations</h2><span class="badge badge-doux">{{ formations|length }}</span></div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <tbody>
+          {% for f in formations %}
+            <tr>
+              <td><a href="{% url 'formation_detail' f.pk %}">{{ f.nom }}</a></td>
+              <td>{{ f.parcours.nom }}</td>
+              <td>{{ f.parcours.type_formation.nom }}</td>
+            </tr>
+          {% empty %}<tr><td class="vide">Aucune formation trouvée.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="carte">
+    <div class="carte-entete"><h2>Inscriptions</h2><span class="badge badge-doux">{{ inscriptions|length }}</span></div>
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <tbody>
+          {% for i in inscriptions %}
+            <tr>
+              <td><a href="{% url 'inscription_detail' i.pk %}">{{ i.etudiant.utilisateur.nom_complet }}</a></td>
+              <td>{{ i.classe.nom }}</td>
+              <td>{{ i.annee_academique.nom }}</td>
+            </tr>
+          {% empty %}<tr><td class="vide">Aucune inscription trouvée.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="carte"><div class="vide"><i class="bi bi-search"></i>La recherche couvre les utilisateurs, les formations et les inscriptions.</div></div>
+{% endif %}
+{% endblock %}

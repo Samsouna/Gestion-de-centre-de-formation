@@ -1,0 +1,65 @@
+{% extends "core/base.html" %}
+{% load humanize %}
+
+{% block titre %}{{ classe.nom }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ classe.nom }} — {{ classe.formation.nom }}</h1>
+    <p>{{ classe.annee_academique.nom }} · {{ classe.effectif }} inscrit(s)</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'classes_liste' %}"><i class="bi bi-arrow-left"></i> Classes</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="carte">
+      <div class="carte-entete"><h2>Étudiants inscrits</h2><span class="badge badge-doux">{{ inscriptions|length }}</span></div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Étudiant</th><th>Matricule</th><th>Statut</th></tr></thead>
+          <tbody>
+            {% for inscription in inscriptions %}
+              <tr onclick="window.location='{% url 'inscription_detail' inscription.pk %}'" class="ligne-lien">
+                <td class="fw-semibold">{{ inscription.etudiant.utilisateur.nom_complet }}</td>
+                <td>{{ inscription.etudiant.utilisateur.matricule }}</td>
+                <td>{{ inscription.get_statut_display }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="vide"><i class="bi bi-person-x"></i>Aucun étudiant inscrit.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="carte mb-3">
+      <div class="carte-entete"><h2>Frais</h2></div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <tbody>
+            {% for f in frais %}
+              <tr><td>{{ f.libelle }}</td><td class="text-end">{{ f.montant|intcomma }} FCFA</td></tr>
+            {% empty %}<tr><td class="vide">Aucun frais paramétré.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="carte">
+      <div class="carte-entete"><h2>Matières</h2></div>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <tbody>
+            {% for mc in matieres %}
+              <tr><td>{{ mc.matiere.code }}</td><td>{{ mc.matiere.nom }}</td><td class="text-end">coef. {{ mc.coefficient }}</td></tr>
+            {% empty %}<tr><td class="vide">Aucune matière affectée.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

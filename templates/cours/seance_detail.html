@@ -1,0 +1,48 @@
+{% extends "core/base.html" %}
+
+{% block titre %}Séance du {{ seance.date|date:"d/m/Y" }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ seance.enseignement.matiere.nom }}</h1>
+    <p>{{ seance.date|date:"l d/m/Y" }} · {{ seance.heure_debut|time:"H:i" }}–{{ seance.heure_fin|time:"H:i" }}
+       · {{ classe.nom }}{% if seance.salle %} · {{ seance.salle.nom }}{% endif %}</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'emploi_du_temps' %}"><i class="bi bi-arrow-left"></i> Emploi du temps</a>
+</div>
+
+<div class="carte">
+  <div class="carte-entete"><h2>Feuille de présence</h2><span class="badge badge-doux">{{ lignes|length }} étudiant(s)</span></div>
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Étudiant</th><th>Matricule</th><th style="width:200px">Statut</th></tr></thead>
+        <tbody>
+          {% for ligne in lignes %}
+            <tr>
+              <td>{{ ligne.inscription.etudiant.utilisateur.nom_complet }}</td>
+              <td class="text-muted">{{ ligne.inscription.etudiant.utilisateur.matricule }}</td>
+              <td>
+                <select class="form-select form-select-sm" name="statut_{{ ligne.inscription.etudiant.pk }}">
+                  {% for valeur, libelle in statuts %}
+                    <option value="{{ valeur }}" {% if ligne.presence and ligne.presence.statut == valeur %}selected{% elif not ligne.presence and valeur == "PRESENT" %}selected{% endif %}>{{ libelle }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="3" class="vide"><i class="bi bi-people"></i>Aucun étudiant inscrit.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if lignes %}
+      <div class="carte-corps border-top">
+        <button class="btn btn-vert" type="submit"><i class="bi bi-check2-all"></i> Enregistrer les présences</button>
+      </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

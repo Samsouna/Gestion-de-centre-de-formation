@@ -1,0 +1,53 @@
+{% extends "core/base.html" %}
+
+{% block titre %}{{ formation.nom }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ formation.nom }}</h1>
+    <p>{{ formation.parcours.type_formation.nom }} · {{ formation.parcours.nom }} · {{ formation.duree }} mois</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'formations_liste' %}"><i class="bi bi-arrow-left"></i> Formations</a>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="carte">
+      <div class="carte-entete"><h2>Fiche formation</h2></div>
+      <div class="carte-corps">
+        <table class="table table-sm mb-0">
+          <tr><th class="text-muted">Parcours</th><td><a href="{% url 'parcours_detail' formation.parcours.pk %}">{{ formation.parcours.nom }}</a></td></tr>
+          <tr><th class="text-muted">Type</th><td>{{ formation.parcours.type_formation.nom }}</td></tr>
+          <tr><th class="text-muted">Spécialisation</th><td>{{ formation.parcours.specification.nom|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Durée</th><td>{{ formation.duree }} mois</td></tr>
+          <tr><th class="text-muted">Professionnelle</th><td>{% if formation.est_professionnelle %}Oui{% else %}Non{% endif %}</td></tr>
+          <tr><th class="text-muted">Inscrits</th><td>{{ formation.nombre_inscrits }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="carte">
+      <div class="carte-entete"><h2>Classes</h2><span class="badge badge-doux">{{ classes|length }}</span></div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr><th>Classe</th><th>Année académique</th><th>Niveau</th><th>Effectif</th></tr></thead>
+          <tbody>
+            {% for classe in classes %}
+              <tr onclick="window.location='{% url 'classe_detail' classe.pk %}'" class="ligne-lien">
+                <td class="fw-semibold">{{ classe.nom }}</td>
+                <td>{{ classe.annee_academique.nom }}</td>
+                <td>{{ classe.ordre }}</td>
+                <td>{{ classe.nb_inscrits }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="vide"><i class="bi bi-door-closed"></i>Aucune classe pour cette formation.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

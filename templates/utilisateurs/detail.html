@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+
+{% block titre %}{{ utilisateur_consulte.nom_complet }}{% endblock %}
+
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ utilisateur_consulte.nom_complet }}</h1>
+    <p>{{ utilisateur_consulte.get_role_display }} — {{ utilisateur_consulte.matricule }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'utilisateurs_liste' %}"><i class="bi bi-arrow-left"></i> Liste</a>
+    <a class="btn btn-violet" href="{% url 'utilisateur_modifier' utilisateur_consulte.pk %}"><i class="bi bi-pencil"></i> Modifier</a>
+    {% if user.est_admin %}
+      <form method="post" action="{% url 'utilisateur_mot_de_passe' utilisateur_consulte.pk %}">{% csrf_token %}
+        <button class="btn btn-outline-warning" type="submit"><i class="bi bi-key"></i> Réinitialiser</button>
+      </form>
+      <form method="post" action="{% url 'utilisateur_basculer' utilisateur_consulte.pk %}">{% csrf_token %}
+        <button class="btn {% if utilisateur_consulte.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+          <i class="bi bi-power"></i> {% if utilisateur_consulte.is_active %}Désactiver{% else %}Activer{% endif %}
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="carte">
+      <div class="carte-entete"><h2>Identité</h2>
+        {% if utilisateur_consulte.is_active %}<span class="badge badge-vert">Actif</span>{% else %}<span class="badge badge-rouge">Désactivé</span>{% endif %}
+      </div>
+      <div class="carte-corps">
+        <table class="table table-sm mb-0">
+          <tr><th class="text-muted">Matricule</th><td>{{ utilisateur_consulte.matricule }}</td></tr>
+          <tr><th class="text-muted">Rôle</th><td>{{ utilisateur_consulte.get_role_display }}</td></tr>
+          <tr><th class="text-muted">Genre</th><td>{{ utilisateur_consulte.genre.libelle }}</td></tr>
+          <tr><th class="text-muted">Naissance</th><td>{{ utilisateur_consulte.date_nais|date:"d/m/Y"|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Email</th><td>{{ utilisateur_consulte.email|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Téléphone</th><td>{{ utilisateur_consulte.telephone|default:"—" }}</td></tr>
+          <tr><th class="text-muted">Créé le</th><td>{{ utilisateur_consulte.date_inscription|date:"d/m/Y H:i" }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="carte">
+      <div class="carte-entete"><h2>Profil métier</h2></div>
+      <div class="carte-corps">
+        {% if utilisateur_consulte.est_etudiant %}
+          {% if inscriptions %}
+            <table class="table table-sm">
+              <thead><tr><th>Classe</th><th>Formation</th><th>Année</th><th>Statut</th></tr></thead>
+              <tbody>
+                {% for i in inscriptions %}
+                  <tr>
+                    <td><a href="{% url 'inscription_detail' i.pk %}">{{ i.classe.nom }}</a></td>
+                    <td>{{ i.classe.formation.nom }}</td>
+                    <td>{{ i.annee_academique.nom }}</td>
+                    <td>{{ i.get_statut_display }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}<p class="text-muted mb-0">Aucune inscription enregistrée.</p>{% endif %}
+        {% elif utilisateur_consulte.est_agent %}
+          <p class="mb-1"><strong>Fonctions :</strong></p>
+          <ul>{% for f in profil.fonctions.all %}<li>{{ f.nom }}</li>{% empty %}<li class="text-muted">Aucune fonction attribuée.</li>{% endfor %}</ul>
+        {% elif utilisateur_consulte.est_enseignant %}
+          <p class="mb-1"><strong>Spécialités :</strong></p>
+          <ul>{% for s in profil.specialites.all %}<li>{{ s.nom }}</li>{% empty %}<li class="text-muted">Aucune spécialité.</li>{% endfor %}</ul>
+        {% elif utilisateur_consulte.est_parent %}
+          <p class="mb-1"><strong>Enfants :</strong></p>
+          <ul>{% for e in profil.enfants.all %}<li>{{ e.utilisateur.nom_complet }}</li>{% empty %}<li class="text-muted">Aucun enfant rattaché.</li>{% endfor %}</ul>
+        {% else %}
+          <p class="text-muted mb-0">Administrateur système : accès complet à la configuration.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
