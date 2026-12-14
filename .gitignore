@@ -1,21 +1,51 @@
-# Dependances installees a la racine de l'espace de dev (store partage),
-# pas dans chaque projet. Ne pas supprimer.
-node_modules/
+# ============================================================
+#  Scholar - Logiciel de gestion de centre de formation
+#  Fichiers exclus du suivi Git
+# ============================================================
 
-# Sorties de build
-dist/
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
 build/
-out/
-bin/
-obj/
+dist/
+*.egg-info/
+.eggs/
 
-# Environnements et secrets
+# --- Environnements virtuels ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Django ---
+db.sqlite3
+db.sqlite3-journal
+*.log
+media/
+staticfiles/
+local_settings.py
+
+# --- Configuration d'outils / agents (sans intérêt pour le portfolio) ---
+.opencode/
+AGENTS.md
+opencode.json
+
+# --- Secrets ---
 .env
 .env.*
 *.local
 
-# OS / editeurs
+# --- OS / éditeurs ---
 Thumbs.db
 .DS_Store
 .vscode/
 .idea/
+
+# --- Divers ---
+node_modules/
+out/
+bin/
+obj/
